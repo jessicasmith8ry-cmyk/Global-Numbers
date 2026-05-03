@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GLOBAL NUMBERS 🌍</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #0f172a, #020617);
+    color: white;
+    margin: 0;
+}
+.container {
+    padding: 20px;
+}
+
+/* Cards */
+.card {
+    background: #1e293b;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 12px;
+    box-shadow: 0 0 10px rgba(0,255,150,0.2);
+    transition: 0.3s;
+}
+.card:hover {
+    transform: scale(1.03);
+}
+
+/* Buttons */
+button {
+    background: linear-gradient(90deg, #22c55e, #4ade80);
+    border: none;
+    padding: 10px;
+    color: white;
+    cursor: pointer;
+    border-radius: 6px;
+}
+button:hover {
+    background: #16a34a;
+}
+
+/* Inputs */
+input {
+    padding: 10px;
+    width: 100%;
+    margin: 5px 0;
+    border-radius: 6px;
+    border: none;
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #22c55e;
+    padding: 12px 18px;
+    border-radius: 10px;
+    opacity: 0;
+    transition: 0.4s;
+}
+.toast.show {
+    opacity: 1;
+}
+
+/* Live Popup */
+.live {
+    position: fixed;
+    bottom: 80px;
+    left: 20px;
+    background: #1e293b;
+    padding: 10px 15px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    font-size: 14px;
+    display: none;
+}
+
+.hidden { display:none; }
+
+h2 { color:#4ade80; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="loginPage">
+    <h2>🌍 GLOBAL NUMBERS</h2>
+    <p>Buy virtual numbers worldwide ✨</p>
+
+    <input type="text" id="username" placeholder="👤 Username">
+    <input type="password" placeholder="🔒 Password">
+
+    <button onclick="login()">🚀 Login</button>
+    <button onclick="showAdmin()">🔐 Admin</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+    <h2 id="welcome"></h2>
+    <div id="numbers"></div>
+
+    <h3>📦 My Orders</h3>
+    <div id="orders"></div>
+</div>
+
+<!-- PAYMENT -->
+<div id="paymentPage" class="hidden">
+    <h2 id="selectedNumber"></h2>
+    <p>💳 Pay via M-Pesa Till: <b>3572802</b></p>
+
+    <input type="text" id="paymentName" placeholder="💼 Payment Name">
+    <input type="text" id="phone" placeholder="📱 Phone Number">
+
+    <button onclick="confirmPayment()">✅ Confirm Payment</button>
+</div>
+
+<!-- ADMIN -->
+<div id="adminPage" class="hidden">
+    <h2>🔐 Admin Panel</h2>
+
+    <input type="password" id="adminPass" placeholder="Enter Password">
+    <button onclick="adminLogin()">Login</button>
+
+    <div id="adminDashboard" class="hidden">
+        <h3>📊 All Orders</h3>
+        <div id="allOrders"></div>
+    </div>
+</div>
+
+</div>
+
+<!-- FLOATING -->
+<div id="toast" class="toast"></div>
+<div id="live" class="live"></div>
+
+<script>
+
+const ADMIN_PASSWORD = "Loski@123";
+
+let currentUser = "";
+let selectedCountry = "";
+let selectedPrice = "";
+
+/* 🌍 ALL COUNTRIES */
+const numbers = [
+    {name:"🇨🇦 Canada", price:5},
+    {name:"🇺🇸 USA", price:10},
+    {name:"🇦🇺 Australia", price:10},
+    {name:"🇵🇭 Philippines", price:5},
+    {name:"🇭🇰 Hong Kong", price:5},
+    {name:"🇬🇧 United Kingdom", price:5},
+    {name:"🇵🇸 Palestine", price:5},
+    {name:"🇲🇽 Mexico", price:10},
+    {name:"🇯🇵 Japan", price:5},
+    {name:"🇻🇳 Vietnam", price:5},
+    {name:"🇿🇼 Zimbabwe", price:5},
+    {name:"🇳🇿 New Zealand", price:10},
+    {name:"🇿🇲 Zambia", price:5},
+    {name:"🇲🇦 Morocco", price:5},
+    {name:"🇿🇦 South Africa", price:5},
+    {name:"🇳🇬 Nigeria", price:5},
+    {name:"🇪🇬 Egypt", price:5}
+];
+
+/* Toast */
+function showToast(msg){
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.classList.add("show");
+    setTimeout(()=>t.classList.remove("show"),3000);
+}
+
+/* Live fake notifications */
+const fakeNames = ["John","Kevin","Ali","Mark","David","Brian","James"];
+function showLive(){
+    const live = document.getElementById("live");
+    const name = fakeNames[Math.floor(Math.random()*fakeNames.length)];
+    const country = numbers[Math.floor(Math.random()*numbers.length)].name;
+
+    live.innerText = `🔥 ${name} just bought ${country}`;
+    live.style.display = "block";
+
+    setTimeout(()=>live.style.display="none",4000);
+}
+setInterval(showLive,7000);
+
+/* LOGIN */
+function login(){
+    const username = document.getElementById("username").value;
+    if(!username){ showToast("⚠️ Enter username"); return; }
+
+    currentUser = username;
+
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    document.getElementById("welcome").innerText =
+        "✨ Welcome " + username;
+
+    loadNumbers();
+    showOrders();
+}
+
+/* LOAD NUMBERS */
+function loadNumbers(){
+    let html="";
+    numbers.forEach(n=>{
+        html+=`
+        <div class="card">
+            <h3>${n.name}</h3>
+            <p>💲 ${n.price}</p>
+            <p>📶 Instant Activation</p>
+            <p>🔒 Secure & Verified</p>
+            <button onclick="buy('${n.name}',${n.price})">🛒 Buy Now</button>
+        </div>`;
+    });
+    document.getElementById("numbers").innerHTML=html;
+}
+
+/* BUY */
+function buy(country,price){
+    selectedCountry=country;
+    selectedPrice=price;
+
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("paymentPage").classList.remove("hidden");
+
+    document.getElementById("selectedNumber").innerText=
+        country+" - $"+price;
+}
+
+/* PAYMENT */
+function confirmPayment(){
+    const name=document.getElementById("paymentName").value;
+    const phone=document.getElementById("phone").value;
+
+    if(!name||!phone){
+        showToast("⚠️ Fill all fields");
+        return;
+    }
+
+    let orders=JSON.parse(localStorage.getItem("orders"))||[];
+
+    orders.push({
+        user:currentUser,
+        country:selectedCountry,
+        price:selectedPrice,
+        paymentName:name,
+        phone:phone,
+        status:"Pending"
+    });
+
+    localStorage.setItem("orders",JSON.stringify(orders));
+
+    showToast("✅ Payment submitted");
+
+    setTimeout(()=>{
+        let msg=`Hello, I have made payment for ${selectedCountry}. Username: ${currentUser}. Payment Name: ${name}`;
+        window.location.href="https://wa.me/639552170731?text="+encodeURIComponent(msg);
+    },1500);
+}
+
+/* USER ORDERS */
+function showOrders(){
+    let orders=JSON.parse(localStorage.getItem("orders"))||[];
+    let html="";
+
+    orders.forEach(o=>{
+        if(o.user===currentUser){
+            html+=`
+            <div class="card">
+                ${o.country} - $${o.price}<br>
+                Status: ${o.status}
+            </div>`;
+        }
+    });
+
+    document.getElementById("orders").innerHTML=html;
+}
+
+/* ADMIN */
+function showAdmin(){
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("adminPage").classList.remove("hidden");
+}
+
+function adminLogin(){
+    const pass=document.getElementById("adminPass").value;
+    if(pass===ADMIN_PASSWORD){
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        loadAllOrders();
+        showToast("✅ Admin access granted");
+    } else {
+        showToast("❌ Wrong password");
+    }
+}
+
+/* LOAD ORDERS */
+function loadAllOrders(){
+    let orders=JSON.parse(localStorage.getItem("orders"))||[];
+    let html="";
+
+    orders.forEach((o,i)=>{
+        html+=`
+        <div class="card">
+            👤 ${o.user}<br>
+            🌍 ${o.country}<br>
+            💲 ${o.price}<br>
+            📱 ${o.phone}<br>
+            Status: ${o.status}<br><br>
+
+            <button onclick="confirmOrder(${i})">✅ Confirm</button>
+            <button onclick="rejectOrder(${i})">❌ Reject</button>
+        </div>`;
+    });
+
+    document.getElementById("allOrders").innerHTML=html;
+}
+
+/* UPDATE STATUS */
+function confirmOrder(i){
+    let orders=JSON.parse(localStorage.getItem("orders"))||[];
+    orders[i].status="Confirmed";
+    localStorage.setItem("orders",JSON.stringify(orders));
+    loadAllOrders();
+    showToast("✅ Order confirmed");
+}
+
+function rejectOrder(i){
+    let orders=JSON.parse(localStorage.getItem("orders"))||[];
+    orders[i].status="Rejected";
+    localStorage.setItem("orders",JSON.stringify(orders));
+    loadAllOrders();
+    showToast("❌ Order rejected");
+}
+
+</script>
+
+</body>
+  </html>
